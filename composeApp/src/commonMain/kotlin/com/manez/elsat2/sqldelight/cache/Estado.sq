@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS Estado (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    clave TEXT NOT NULL UNIQUE,
+    nombre TEXT NOT NULL
+);
+
+insertEstado:
+INSERT OR IGNORE INTO Estado(clave, nombre) VALUES (?, ?);
+
+getAllEstados:
+SELECT * FROM Estado ORDER BY nombre ASC;
+
+getEstadoById:
+SELECT * FROM Estado WHERE id = ?;
+
+getEstadoByClave:
+SELECT * FROM Estado WHERE clave = ?;

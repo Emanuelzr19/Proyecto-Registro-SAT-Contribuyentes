@@ -1,0 +1,114 @@
+CREATE TABLE IF NOT EXISTS Contribuyente (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    rfc TEXT NOT NULL UNIQUE,
+    tipoPersona TEXT NOT NULL, -- 'FISICA' | 'MORAL'
+    -- Persona Física
+    nombre TEXT,
+    apellidoPaterno TEXT,
+    apellidoMaterno TEXT,
+    -- Persona Moral
+    razonSocial TEXT,
+    -- Domicilio Fiscal
+    calle TEXT NOT NULL,
+    numeroExterior TEXT NOT NULL,
+    numeroInterior TEXT,
+    colonia TEXT NOT NULL,
+    codigoPostal TEXT NOT NULL,
+    municipioId INTEGER NOT NULL,
+    estadoId INTEGER NOT NULL,
+    -- Contacto
+    telefono TEXT,
+    correoElectronico TEXT NOT NULL,
+    -- Régimen Fiscal
+    regimenFiscal TEXT NOT NULL,
+    -- Actividad Económica
+    actividadEconomica TEXT NOT NULL,
+    -- Estado del contribuyente
+    estatus TEXT NOT NULL DEFAULT 'ACTIVO', -- 'ACTIVO' | 'INACTIVO' | 'SUSPENDIDO'
+    fechaAlta TEXT NOT NULL,
+    FOREIGN KEY (municipioId) REFERENCES Municipio(id),
+    FOREIGN KEY (estadoId) REFERENCES Estado(id)
+);
+
+insertContribuyente:
+INSERT INTO Contribuyente(
+    rfc, tipoPersona, nombre, apellidoPaterno, apellidoMaterno,
+    razonSocial, calle, numeroExterior, numeroInterior,
+    colonia, codigoPostal, municipioId, estadoId,
+    telefono, correoElectronico, regimenFiscal,
+    actividadEconomica, estatus, fechaAlta
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+getAllContribuyentes:
+SELECT
+    c.*,
+    e.nombre AS estadoNombre,
+    m.nombre AS municipioNombre
+FROM Contribuyente c
+INNER JOIN Estado e ON c.estadoId = e.id
+INNER JOIN Municipio m ON c.municipioId = m.id
+ORDER BY c.id DESC;
+
+getContribuyenteById:
+SELECT
+    c.*,
+    e.nombre AS estadoNombre,
+    m.nombre AS municipioNombre
+FROM Contribuyente c
+INNER JOIN Estado e ON c.estadoId = e.id
+INNER JOIN Municipio m ON c.municipioId = m.id
+WHERE c.id = ?;
+
+getContribuyenteByRfc:
+SELECT
+    c.*,
+    e.nombre AS estadoNombre,
+    m.nombre AS municipioNombre
+FROM Contribuyente c
+INNER JOIN Estado e ON c.estadoId = e.id
+INNER JOIN Municipio m ON c.municipioId = m.id
+WHERE c.rfc = ?;
+
+searchContribuyentes:
+SELECT
+    c.*,
+    e.nombre AS estadoNombre,
+    m.nombre AS municipioNombre
+FROM Contribuyente c
+INNER JOIN Estado e ON c.estadoId = e.id
+INNER JOIN Municipio m ON c.municipioId = m.id
+WHERE c.rfc LIKE '%' || :query || '%'
+   OR c.nombre LIKE '%' || :query || '%'
+   OR c.apellidoPaterno LIKE '%' || :query || '%'
+   OR c.razonSocial LIKE '%' || :query || '%'
+ORDER BY c.id DESC;
+
+updateContribuyente:
+UPDATE Contribuyente SET
+    tipoPersona = ?,
+    nombre = ?,
+    apellidoPaterno = ?,
+    apellidoMaterno = ?,
+    razonSocial = ?,
+    calle = ?,
+    numeroExterior = ?,
+    numeroInterior = ?,
+    colonia = ?,
+    codigoPostal = ?,
+    municipioId = ?,
+    estadoId = ?,
+    telefono = ?,
+    correoElectronico = ?,
+    regimenFiscal = ?,
+    actividadEconomica = ?,
+    estatus = ?
+WHERE id = ?;
+
+deleteContribuyente:
+DELETE FROM Contribuyente WHERE id = ?;
+
+countContribuyentes:
+SELECT COUNT(*) FROM Contribuyente;
+
+countByTipo:
+SELECT tipoPersona, COUNT(*) AS total FROM Contribuyente GROUP BY tipoPersona;

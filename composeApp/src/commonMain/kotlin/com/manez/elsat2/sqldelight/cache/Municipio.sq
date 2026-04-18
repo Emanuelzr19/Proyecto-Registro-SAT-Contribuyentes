@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS Municipio (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    clave TEXT NOT NULL,
+    nombre TEXT NOT NULL,
+    estadoId INTEGER NOT NULL,
+    FOREIGN KEY (estadoId) REFERENCES Estado(id)
+);
+
+insertMunicipio:
+INSERT OR IGNORE INTO Municipio(clave, nombre, estadoId) VALUES (?, ?, ?);
+
+getAllMunicipios:
+SELECT * FROM Municipio ORDER BY nombre ASC;
+
+getMunicipiosByEstado:
+SELECT m.* FROM Municipio m WHERE m.estadoId = ? ORDER BY m.nombre ASC;
+
+getMunicipioById:
+SELECT * FROM Municipio WHERE id = ?;
