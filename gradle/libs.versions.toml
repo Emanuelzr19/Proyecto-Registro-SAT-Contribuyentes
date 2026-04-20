@@ -18,8 +18,9 @@ kotlinx-coroutines = "1.10.2"
 material3 = "1.10.0-alpha05"
 materialIconsCore = "1.7.3"
 sqlDelight = "2.2.1"
+koin = "3.5.6"
 coroutinesVersion = "1.10.2"
-dateTimeVersion = "0.7.1"
+dateTimeVersion = "0.5.0"
 navigation = "2.9.2"
 
 [libraries]
@@ -52,6 +53,8 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqlDelight" }
 sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqlDelight" }
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 compose-navigation = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation" }
 
 [plugins]
