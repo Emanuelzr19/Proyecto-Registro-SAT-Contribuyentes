@@ -2,14 +2,10 @@ package com.manez.elsat2.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import androidx.navigation.compose.composable
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import com.manez.elsat2.ui.screens.ContribuyenteDetailScreen
 import com.manez.elsat2.ui.screens.ContribuyenteFormScreen
 import com.manez.elsat2.ui.screens.ContribuyenteListScreen
@@ -20,40 +16,44 @@ fun AppNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.ContribuyenteList.route
+        startDestination = ContribuyenteList
     ) {
-        composable(Screen.ContribuyenteList.route) {
+        composable<ContribuyenteList> {
             ContribuyenteListScreen(
-                onNavigateToAdd = { navController.navigate(Screen.ContribuyenteForm.createRoute()) },
-                onNavigateToDetail = { id -> navController.navigate(Screen.ContribuyenteDetail.createRoute(id)) }
+                onNavigateToAdd = {
+                    navController.navigate(ContribuyenteForm)
+                },
+                onNavigateToDetail = { id ->
+                    navController.navigate(ContribuyenteDetail(id))
+                }
             )
         }
 
-        composable(
-            route = Screen.ContribuyenteForm.route,
-            arguments = listOf(navArgument("id") {
-                type = NavType.LongType
-                defaultValue = 0L
-            })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: 0L
-
+        composable<ContribuyenteForm> {
             ContribuyenteFormScreen(
-                contribuyenteId = id,
+                contribuyenteId = 0L,
                 onNavigateBack = { navController.popBackStack() },
                 onSaveSuccess = { navController.popBackStack() }
             )
         }
 
-        composable(
-            route = Screen.ContribuyenteDetail.route,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: 0L
-            ContribuyenteDetailScreen(
-                contribuyenteId = id,
+        composable<ContribuyenteFormEdit> { backStackEntry ->
+            val route = backStackEntry.toRoute<ContribuyenteFormEdit>()
+            ContribuyenteFormScreen(
+                contribuyenteId = route.id,
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToEdit = { navController.navigate(Screen.ContribuyenteForm.createRoute(id)) },
+                onSaveSuccess = { navController.popBackStack() }
+            )
+        }
+
+        composable<ContribuyenteDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<ContribuyenteDetail>()
+            ContribuyenteDetailScreen(
+                contribuyenteId = route.id,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToEdit = {
+                    navController.navigate(ContribuyenteFormEdit(route.id))
+                },
                 onDeleteSuccess = { navController.popBackStack() }
             )
         }

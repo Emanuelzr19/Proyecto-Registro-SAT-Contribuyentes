@@ -1,5 +1,6 @@
 package com.manez.elsat2.viewmodel
 
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.manez.elsat2.cache.Contribuyente
@@ -21,8 +22,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+
 
 data class FormUiState(
     val estados: List<Estado> = emptyList(),
@@ -226,8 +229,11 @@ class ContribuyenteFormViewModel(
     fun clearSaveSuccess() = _state.update { it.copy(saveSuccess = false) }
 
 
+
     private fun currentDate(): String {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-        return "${now.year}-${now.monthNumber.toString().padStart(2,'0')}-${now.dayOfMonth.toString().padStart(2,'0')}"
+        val now = Instant.fromEpochMilliseconds(System.currentTimeMillis())
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+
+        return now.date.toString()
     }
 }

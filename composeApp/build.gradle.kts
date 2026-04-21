@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeHotReload)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -52,6 +53,7 @@ kotlin {
 
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
+            implementation(libs.kotlinx.datetime)
         }
     }
 }
@@ -86,6 +88,8 @@ android {
 
 dependencies {
     debugImplementation(libs.compose.uiTooling)
+
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
 }
 
 compose.desktop {
