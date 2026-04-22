@@ -89,7 +89,6 @@ android {
 dependencies {
     debugImplementation(libs.compose.uiTooling)
 
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
 }
 
 compose.desktop {

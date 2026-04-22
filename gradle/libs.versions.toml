@@ -20,7 +20,7 @@ materialIconsCore = "1.7.3"
 sqlDelight = "2.2.1"
 koin = "3.5.6"
 coroutinesVersion = "1.10.2"
-dateTimeVersion = "0.5.0"
+dateTimeVersion = "0.7.1"
 navigation = "2.9.2"
 
 [libraries]

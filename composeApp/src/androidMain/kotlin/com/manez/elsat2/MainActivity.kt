@@ -16,22 +16,6 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
-//class MainActivity : ComponentActivity() {
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        enableEdgeToEdge()
-//        super.onCreate(savedInstanceState)
-//
-//        setContent {
-//            App()
-//        }
-//    }
-//}
-//
-//@Preview
-//@Composable
-//fun AppAndroidPreview() {
-//    App()
-//}
 class SATApplication : Application() {
     override fun onCreate() {
         super.onCreate()

@@ -1,6 +1,5 @@
 package com.manez.elsat2.viewmodel
 
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.manez.elsat2.cache.Contribuyente
@@ -21,8 +20,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -59,7 +56,7 @@ data class FormUiState(
     val isEditMode: Boolean = false,
     val rfcError: String? = null,
     val nombreError: String? = null,
-    val correoError: String? = null
+    val correoError: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -166,32 +163,33 @@ class ContribuyenteFormViewModel(
 
         viewModelScope.launch {
             _state.update { it.copy(isSaving = true) }
-            val fechaAlta = if (s.isEditMode) {
-                contribuyenteRepo.getContribuyenteById(s.id)?.fechaAlta ?: currentDate()
-            } else currentDate()
+            try {
+                val fechaAlta = if (s.isEditMode) {
+                    contribuyenteRepo.getContribuyenteById(s.id)?.fechaAlta ?: currentDate()
+                } else currentDate()
 
-            val contribuyente = Contribuyente(
-                id = s.id,
-                rfc = s.rfc,
-                tipoPersona = s.tipoPersona,
-                nombre = s.nombre.takeIf { s.tipoPersona == TipoPersona.FISICA && it.isNotBlank() },
-                apellidoPaterno = s.apellidoPaterno.takeIf { it.isNotBlank() },
-                apellidoMaterno = s.apellidoMaterno.takeIf { it.isNotBlank() },
-                razonSocial = s.razonSocial.takeIf { s.tipoPersona == TipoPersona.MORAL && it.isNotBlank() },
-                calle = s.calle,
-                numeroExterior = s.numeroExterior,
-                numeroInterior = s.numeroInterior.takeIf { it.isNotBlank() },
-                colonia = s.colonia,
-                codigoPostal = s.codigoPostal,
-                municipioId = s.selectedMunicipio!!.id,
-                estadoId = s.selectedEstado!!.id,
-                telefono = s.telefono.takeIf { it.isNotBlank() },
-                correoElectronico = s.correoElectronico,
-                regimenFiscal = s.selectedRegimenFiscal!!.clave,
-                actividadEconomica = s.actividadEconomica,
-                estatus = s.estatus,
-                fechaAlta = fechaAlta
-            )
+                val contribuyente = Contribuyente(
+                    id = s.id,
+                    rfc = s.rfc,
+                    tipoPersona = s.tipoPersona,
+                    nombre = s.nombre.takeIf { s.tipoPersona == TipoPersona.FISICA && it.isNotBlank() },
+                    apellidoPaterno = s.apellidoPaterno.takeIf { it.isNotBlank() },
+                    apellidoMaterno = s.apellidoMaterno.takeIf { it.isNotBlank() },
+                    razonSocial = s.razonSocial.takeIf { s.tipoPersona == TipoPersona.MORAL && it.isNotBlank() },
+                    calle = s.calle,
+                    numeroExterior = s.numeroExterior,
+                    numeroInterior = s.numeroInterior.takeIf { it.isNotBlank() },
+                    colonia = s.colonia,
+                    codigoPostal = s.codigoPostal,
+                    municipioId = s.selectedMunicipio!!.id,
+                    estadoId = s.selectedEstado!!.id,
+                    telefono = s.telefono.takeIf { it.isNotBlank() },
+                    correoElectronico = s.correoElectronico,
+                    regimenFiscal = s.selectedRegimenFiscal!!.clave,
+                    actividadEconomica = s.actividadEconomica,
+                    estatus = s.estatus,
+                    fechaAlta = fechaAlta
+                )
 
             runCatching {
                 if (s.isEditMode) contribuyenteRepo.updateContribuyente(contribuyente)
@@ -200,6 +198,12 @@ class ContribuyenteFormViewModel(
                 _state.update { it.copy(isSaving = false, saveSuccess = true) }
             }.onFailure { e ->
                 _state.update { it.copy(isSaving = false, errorMessage = "Error al guardar: ${e.message}") }
+            }
+            } catch (e: NullPointerException) {
+                _state.update { it.copy(isSaving = false, errorMessage = "Verifica bien los datos") }
+
+            }catch (e: Exception) {
+                _state.update { it.copy(isSaving = false, errorMessage = "Verifica bien los datos") }
             }
         }
     }
@@ -222,6 +226,10 @@ class ContribuyenteFormViewModel(
             _state.update { it.copy(correoError = "Correo inválido") }
             valid = false
         }
+        if (s.selectedEstado == null || s.selectedMunicipio == null) {
+            _state.update { it.copy(errorMessage = "Verifica bien los datos") }
+            valid = false
+        }
         return valid
     }
 
@@ -231,9 +239,10 @@ class ContribuyenteFormViewModel(
 
 
     private fun currentDate(): String {
-        val now = Instant.fromEpochMilliseconds(System.currentTimeMillis())
+        val now = kotlin.time.Instant.fromEpochMilliseconds(System.currentTimeMillis())
             .toLocalDateTime(TimeZone.currentSystemDefault())
 
         return now.date.toString()
     }
+
 }
